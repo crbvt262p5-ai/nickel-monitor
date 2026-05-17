@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="니켈 모니터">
+<meta name="theme-color" content="#FFFFFF">
+<title>LME 니켈 모니터</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:     #FFFFFF;
+  --text:   #1A1A1A;
+  --text2:  #5A6B7A;
+  --border: #E4E9EE;
+  --card:   #F8FAFC;
+  --accent: #4DA6FF;
+  --green:  #2BCBA0;
+  --warn:   #F5A524;
+  --danger: #E5484D;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bot: env(safe-area-inset-bottom, 0px);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+#app { max-width: 480px; margin: 0 auto; min-height: 100vh; }
+
+/* ── Header ── */
+#header {
+  position: sticky; top: 0; z-index: 100;
+  padding: calc(var(--safe-top) + 12px) 16px 12px;
+  background: rgba(255,255,255,0.96);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.h-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.h-title { font-size: 15px; font-weight: 700; color: var(--text); white-space: nowrap; }
+.h-sub { font-size: 10px; color: var(--text2); margin-top: 1px; }
+.date-wrap { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+.date-inp {
+  border: 1.5px solid var(--border); border-radius: 8px;
+  padding: 5px 9px; font-size: 13px; color: var(--text);
+  background: #F1F5F9; outline: none; -webkit-appearance: none;
+  font-family: inherit;
+}
+.date-inp:focus { border-color: var(--accent); }
+.run-btn {
+  padding: 6px 16px; background: var(--accent);
+  border: none; border-radius: 8px; color: #fff;
+  font-size: 13px; font-weight: 700; cursor: pointer;
+  white-space: nowrap; font-family: inherit;
+}
+.run-btn:active { opacity: 0.8; }
+.run-btn.loading { background: var(--border); color: var(--text2); pointer-events: none; }
+.run-btn.done { background: var(--green); }
+
+/* ── Progress ── */
+#pw { height: 2px; background: #EEF2F7; display: none; }
+#pf { height: 2px; background: linear-gradient(90deg, var(--accent), var(--green)); width: 0; transition: width .4s; }
+
+/* ── Content ── */
+#content { padding: 16px; padding-bottom: calc(var(--safe-bot) + 28px); }
+
+/* ── Placeholder / Loading ── */
+.center-msg { text-align: center; padding: 64px 20px; }
+.center-msg .icon { font-size: 40px; margin-bottom: 14px; }
+.center-msg p { font-size: 14px; color: var(--text2); line-height: 1.8; }
+
+/* ── Card base ── */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+}
+
+/* ── Tier dot ── */
+.dot {
+  display: inline-block; width: 7px; height: 7px;
+  border-radius: 50%; vertical-align: middle; margin-right: 4px; flex-shrink: 0;
+}
+.dot-fact    { background: var(--green); }
+.dot-derived { background: var(--warn); }
+
+/* ── Section label ── */
+.sec-label {
+  font-size: 10px; font-weight: 600; color: var(--text2);
+  letter-spacing: 0.8px; text-transform: uppercase; margin-bottom: 12px;
+  display: flex; align-items: center; gap: 0;
+}
+
+/* ── Section B: Today's Read ── */
+.read-card {
+  background: #EFF8FF;
+  border-color: #B8D9FF;
+  margin-bottom: 12px;
+}
+.read-card.alert  { background: #FFF8ED; border-color: #FFD98A; }
+.read-card.quiet  { background: #EDFFF7; border-color: #9AEED2; }
+.read-card.cheap  { background: #F0F7FF; border-color: #B8D9FF; }
+.read-headline {
+  font-size: 21px; font-weight: 700; color: var(--text);
+  line-height: 1.35; margin-bottom: 14px;
+}
+.read-line {
+  font-size: 14px; color: var(--text); line-height: 1.8;
+  margin-bottom: 8px; word-break: keep-all;
+}
+.read-line strong { font-weight: 600; }
+.read-line:last-of-type { margin-bottom: 0; }
+.read-conclusion {
+  margin-top: 14px; padding: 12px 14px;
+  background: rgba(255,255,255,0.72);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 10px 10px 0;
+  font-size: 14px; color: var(--text); line-height: 1.75;
+  word-break: keep-all;
+}
+.read-conclusion.alert { border-left-color: var(--warn); }
+.read-conclusion.danger { border-left-color: var(--danger); }
+
+/* ── Section C: State cards ── */
+.state-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-bottom: 12px; }
+.state-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 14px; padding: 13px 8px; text-align: center;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+}
+.sc-label { font-size: 10px; color: var(--text2); margin-bottom: 6px; display: flex; align-items: center; justify-content: center; }
+.sc-val { font-size: 16px; font-weight: 700; line-height: 1.25; word-break: keep-all; }
+.sc-cap { font-size: 10px; color: var(--text2); margin-top: 5px; line-height: 1.4; }
+
+/* ── Section D: Chart ── */
+.chart-legend { display: flex; gap: 12px; margin-top: 8px; flex-wrap: wrap; }
+.chart-legend span { font-size: 10px; color: var(--text2); display: flex; align-items: center; gap: 4px; }
+.chart-legend i { display: inline-block; width: 14px; height: 2.5px; border-radius: 1px; }
+.chart-cap { font-size: 10px; color: var(--text2); margin-top: 6px; line-height: 1.5; }
+
+/* ── Section E: Distribution ── */
+.dist-intro { font-size: 13px; color: var(--text2); line-height: 1.65; margin-bottom: 14px; word-break: keep-all; }
+.dist-intro strong { color: var(--text); font-weight: 600; }
+.dist-row { display: flex; gap: 5px; }
+.dist-pt {
+  flex: 1; text-align: center; padding: 10px 4px;
+  background: #fff; border: 1px solid var(--border); border-radius: 10px;
+}
+.dist-pt.mid { border-color: var(--accent); background: rgba(77,166,255,.05); }
+.dist-pt-val { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.dist-pt-lbl { font-size: 9px; color: var(--text2); margin-top: 3px; }
+.dist-no-data {
+  text-align: center; padding: 20px 12px; border-radius: 10px;
+  background: #F1F5F9; font-size: 13px; color: var(--text2); line-height: 1.7;
+}
+.dist-cap { font-size: 10px; color: var(--text2); margin-top: 10px; line-height: 1.5; }
+
+/* ── Section F: Checklist ── */
+.checklist { list-style: none; }
+.checklist li {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 10px 0; border-bottom: 1px solid var(--border);
+  font-size: 14px; color: var(--text); line-height: 1.55; word-break: keep-all;
+}
+.checklist li:last-child { border-bottom: none; }
+.checklist li.emph { color: var(--text); font-weight: 600; }
+.check-box {
+  width: 20px; height: 20px; border-radius: 6px;
+  border: 2px solid var(--border); flex-shrink: 0;
+  margin-top: 1px; cursor: pointer; appearance: none;
+  -webkit-appearance: none; background: #fff; position: relative;
+}
+.check-box:checked { background: var(--green); border-color: var(--green); }
+.check-box:checked::after {
+  content: '✓'; position: absolute; top: -1px; left: 3px;
+  font-size: 12px; color: #fff; font-weight: 700;
+}
+label { cursor: pointer; }
+
+/* ── Section G: Disclaimer ── */
+.disclaimer {
+  font-size: 11px; color: var(--text2); line-height: 1.75;
+  padding: 16px 0 4px; border-top: 1px solid var(--border);
+}
+
+/* ── Animations ── */
+@keyframes fadeUp { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+.fade { animation: fadeUp .22s ease forwards; }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- A: Header -->
+  <div id="header">
+    <div class="h-row">
+      <div>
+        <div class="h-title">LME 니켈 모니터</div>
+        <div class="h-sub" id="h-sub">기준일을 선택하고 분석하세요 · FRED PNICKUSDM</div>
+      </div>
+      <div class="date-wrap">
+        <input type="date" id="refDate" class="date-inp">
+        <button class="run-btn" id="runBtn" onclick="runAnalysis()">분석</button>
+      </div>
+    </div>
+  </div>
+  <div id="pw"><div id="pf"></div></div>
+
+  <div id="content">
+
+    <!-- Placeholder -->
+    <div id="placeholder" class="center-msg">
+      <div class="icon">📊</div>
+      <p>날짜를 선택하고<br><strong style="color:var(--text)">분석</strong>을 눌러주세요</p>
+    </div>
+
+    <!-- Loading -->
+    <div id="loading" class="center-msg" style="display:none">
+      <div class="icon" id="spinner">⧗</div>
+      <p id="load-msg">데이터 불러오는 중...</p>
+    </div>
+
+    <!-- Main (hidden until analysis) -->
+    <div id="main" style="display:none">
+
+      <!-- B: Today's Read -->
+      <div id="sec-b" class="card read-card fade"></div>
+
+      <!-- C: State cards -->
+      <div class="state-row fade" id="sec-c"></div>
+
+      <!-- D: Price chart -->
+      <div class="card fade" id="sec-d">
+        <div class="sec-label"><span class="dot dot-fact"></span>가격 이력 (최근 1년)</div>
+        <div id="chart-svg"></div>
+        <div class="chart-legend">
+          <span><i style="background:var(--accent)"></i>가격</span>
+          <span><i style="background:var(--green)"></i>MA60</span>
+          <span><i style="background:var(--warn);height:1.5px;border-top:1px dashed var(--warn);background:none;width:14px"></i>MA250</span>
+        </div>
+        <div class="chart-cap">출처: FRED PNICKUSDM · 월별 원본, 평일 선형 보간</div>
+      </div>
+
+      <!-- E: Empirical distribution -->
+      <div class="card fade" id="sec-e">
+        <div class="sec-label"><span class="dot dot-derived"></span>향후 21일 분포 — 과거 유사 구간 기반</div>
+        <div id="dist-content"></div>
+      </div>
+
+      <!-- F: Checklist -->
+      <div class="card fade" id="sec-f">
+        <div class="sec-label">무엇을 더 봐야 하나</div>
+        <ul class="checklist" id="checklist"></ul>
+      </div>
+
+      <!-- G: Disclaimer -->
+      <div class="disclaimer">
+        데이터: U.S. Federal Reserve FRED · 시리즈 PNICKUSDM · 월별, 평일 선형 보간<br>
+        본 앱은 정보 제공 목적이며 투자 권유가 아닙니다. 모든 투자 결과의 책임은 사용자에게 있습니다.
+      </div>
+
+    </div><!-- /main -->
+  </div><!-- /content -->
+</div><!-- /app -->
+<script src="app.js"></script>
+</body>
+</html>

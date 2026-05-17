@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.env
+.DS_Store
+*.db
+*.sqlite
+logs/
+data/
+backups/
+backtest/
+models/
+*.pkl
+*.joblib
