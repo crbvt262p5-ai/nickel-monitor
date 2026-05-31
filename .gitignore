@@ -10,6 +10,7 @@ logs/
 data/
 backups/
 backtest/
-models/
+models/saved/
+models/__pycache__/
 *.pkl
 *.joblib

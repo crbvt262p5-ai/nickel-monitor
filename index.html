@@ -36,26 +36,26 @@ html, body {
 
 /* ── Header ── */
 #header {
-  position: sticky; top: 0; z-index: 100;
-  padding: calc(var(--safe-top) + 12px) 16px 12px;
-  background: rgba(255,255,255,0.96);
+  position: sticky; top: 0; z-index: 200;
+  padding: calc(var(--safe-top) + 10px) 16px 0;
+  background: rgba(255,255,255,0.97);
   border-bottom: 1px solid var(--border);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
-.h-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.h-row1 { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 10px; }
 .h-title { font-size: 15px; font-weight: 700; color: var(--text); white-space: nowrap; }
 .h-sub { font-size: 10px; color: var(--text2); margin-top: 1px; }
-.date-wrap { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+.h-controls { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 .date-inp {
   border: 1.5px solid var(--border); border-radius: 8px;
-  padding: 5px 9px; font-size: 13px; color: var(--text);
+  padding: 5px 8px; font-size: 13px; color: var(--text);
   background: #F1F5F9; outline: none; -webkit-appearance: none;
-  font-family: inherit;
+  font-family: inherit; width: 118px;
 }
 .date-inp:focus { border-color: var(--accent); }
 .run-btn {
-  padding: 6px 16px; background: var(--accent);
+  padding: 6px 14px; background: var(--accent);
   border: none; border-radius: 8px; color: #fff;
   font-size: 13px; font-weight: 700; cursor: pointer;
   white-space: nowrap; font-family: inherit;
@@ -63,13 +63,69 @@ html, body {
 .run-btn:active { opacity: 0.8; }
 .run-btn.loading { background: var(--border); color: var(--text2); pointer-events: none; }
 .run-btn.done { background: var(--green); }
+.inp-toggle {
+  width: 32px; height: 32px; border: 1.5px solid var(--border);
+  border-radius: 8px; background: #F1F5F9; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; flex-shrink: 0;
+}
+.inp-toggle.open { border-color: var(--accent); background: rgba(77,166,255,.08); }
 
-/* ── Progress ── */
+/* ── Input accordion ── */
+#inp-panel {
+  max-height: 0; overflow: hidden;
+  transition: max-height .25s ease, padding .25s ease;
+  border-top: 0px solid var(--border);
+}
+#inp-panel.open {
+  max-height: 260px;
+  border-top: 1px solid var(--border);
+  padding: 10px 0 12px;
+}
+.inp-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px;
+}
+@media (max-width: 360px) {
+  .inp-grid { grid-template-columns: 1fr; }
+}
+.inp-field { display: flex; flex-direction: column; gap: 3px; }
+.inp-field label { font-size: 10px; color: var(--text2); font-weight: 600; }
+.inp-field input {
+  border: 1.5px solid var(--border); border-radius: 8px;
+  padding: 6px 9px; font-size: 13px; color: var(--text);
+  background: #fff; outline: none; font-family: inherit; width: 100%;
+}
+.inp-field input:focus { border-color: var(--accent); }
+.inp-hint { font-size: 10px; color: var(--text2); margin-top: 6px; text-align: right; }
+
+/* ── Tab nav ── */
+.tab-nav {
+  display: flex; border-top: 1px solid var(--border);
+  margin-top: 0;
+}
+.tab-btn {
+  flex: 1; padding: 8px 4px; font-size: 12px; font-weight: 600;
+  color: var(--text2); background: none; border: none;
+  border-bottom: 2px solid transparent; cursor: pointer;
+  font-family: inherit; transition: color .15s, border-color .15s;
+}
+.tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* ── Progress bar ── */
 #pw { height: 2px; background: #EEF2F7; display: none; }
 #pf { height: 2px; background: linear-gradient(90deg, var(--accent), var(--green)); width: 0; transition: width .4s; }
 
+/* ── Regime shift banner ── */
+#shift-banner {
+  display: none; position: sticky; top: 120px; z-index: 190;
+  background: #FFF3CD; border-bottom: 1px solid #FFD98A;
+  padding: 7px 16px; font-size: 12px; font-weight: 600; color: #664D00;
+}
+
 /* ── Content ── */
-#content { padding: 16px; padding-bottom: calc(var(--safe-bot) + 28px); }
+#content { padding: 0; }
+.tab-panel { display: none; padding: 16px; padding-bottom: calc(var(--safe-bot) + 28px); }
+.tab-panel.active { display: block; }
 
 /* ── Placeholder / Loading ── */
 .center-msg { text-align: center; padding: 64px 20px; }
@@ -102,11 +158,7 @@ html, body {
 }
 
 /* ── Section B: Today's Read ── */
-.read-card {
-  background: #EFF8FF;
-  border-color: #B8D9FF;
-  margin-bottom: 12px;
-}
+.read-card { background: #EFF8FF; border-color: #B8D9FF; margin-bottom: 12px; }
 .read-card.alert  { background: #FFF8ED; border-color: #FFD98A; }
 .read-card.quiet  { background: #EDFFF7; border-color: #9AEED2; }
 .read-card.cheap  { background: #F0F7FF; border-color: #B8D9FF; }
@@ -114,10 +166,7 @@ html, body {
   font-size: 21px; font-weight: 700; color: var(--text);
   line-height: 1.35; margin-bottom: 14px;
 }
-.read-line {
-  font-size: 14px; color: var(--text); line-height: 1.8;
-  margin-bottom: 8px; word-break: keep-all;
-}
+.read-line { font-size: 14px; color: var(--text); line-height: 1.8; margin-bottom: 8px; word-break: keep-all; }
 .read-line strong { font-weight: 600; }
 .read-line:last-of-type { margin-bottom: 0; }
 .read-conclusion {
@@ -125,8 +174,7 @@ html, body {
   background: rgba(255,255,255,0.72);
   border-left: 3px solid var(--accent);
   border-radius: 0 10px 10px 0;
-  font-size: 14px; color: var(--text); line-height: 1.75;
-  word-break: keep-all;
+  font-size: 14px; color: var(--text); line-height: 1.75; word-break: keep-all;
 }
 .read-conclusion.alert { border-left-color: var(--warn); }
 .read-conclusion.danger { border-left-color: var(--danger); }
@@ -164,14 +212,79 @@ html, body {
   background: #F1F5F9; font-size: 13px; color: var(--text2); line-height: 1.7;
 }
 .dist-cap { font-size: 10px; color: var(--text2); margin-top: 10px; line-height: 1.5; }
+.horizon-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+.horizon-tab {
+  flex: 1; text-align: center; padding: 6px 4px; border-radius: 8px;
+  font-size: 11px; font-weight: 600; cursor: pointer;
+  border: 1.5px solid var(--border); color: var(--text2); background: #fff;
+}
+.horizon-tab.active { border-color: var(--accent); color: var(--accent); background: rgba(77,166,255,.07); }
+.horizon-panel { display: none; }
+.horizon-panel.active { display: block; }
 
-/* ── Section F: Checklist ── */
+/* ── Price drivers ── */
+.driver-item {
+  padding: 10px 0; border-bottom: 1px solid var(--border);
+}
+.driver-item:last-child { border-bottom: none; }
+.driver-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+.driver-name { font-size: 13px; font-weight: 700; }
+.driver-dir {
+  font-size: 10px; font-weight: 600; padding: 2px 7px;
+  border-radius: 10px; white-space: nowrap;
+}
+.driver-dir.up     { background: rgba(43,203,160,.15); color: #1a8a6e; }
+.driver-dir.down   { background: rgba(229,72,77,.15);  color: #b5292d; }
+.driver-dir.risk   { background: rgba(245,165,36,.15); color: #b37a00; }
+.driver-dir.neutral{ background: #F1F5F9; color: var(--text2); }
+.driver-desc { font-size: 12px; color: var(--text2); line-height: 1.6; }
+.driver-mag-bar { height: 3px; background: var(--border); border-radius: 2px; margin-top: 6px; }
+.driver-mag-fill { height: 100%; border-radius: 2px; }
+
+/* ── Historical comparison ── */
+.back-row { display: flex; gap: 8px; align-items: flex-end; margin-bottom: 12px; }
+.back-row .date-inp { width: auto; flex: 1; }
+.back-result {
+  background: #F8FAFC; border-radius: 12px; padding: 12px; font-size: 13px;
+  line-height: 1.8;
+}
+.back-result .sim-val { font-weight: 700; }
+.back-similarity {
+  display: inline-block; padding: 2px 8px; border-radius: 10px;
+  background: rgba(77,166,255,.12); color: var(--accent);
+  font-size: 11px; font-weight: 700;
+}
+
+/* ── Similar dates list ── */
+.similar-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.similar-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 12px; border: 1.5px solid var(--border);
+  border-radius: 10px; cursor: pointer; background: #fff;
+  transition: border-color .15s;
+}
+.similar-item:active { border-color: var(--accent); }
+.similar-date  { font-size: 13px; font-weight: 700; flex: 0 0 86px; }
+.similar-sim   { font-size: 10px; color: var(--accent); font-weight: 700; flex: 0 0 40px; }
+.similar-regime {
+  font-size: 11px; font-weight: 800; padding: 2px 7px;
+  border-radius: 6px; flex-shrink: 0;
+}
+.similar-rets  { margin-left: auto; text-align: right; font-size: 11px; line-height: 1.5; }
+
+/* ── Checklist (F) ── */
 .checklist { list-style: none; }
 .checklist li {
   display: flex; align-items: flex-start; gap: 10px;
   padding: 10px 0; border-bottom: 1px solid var(--border);
   font-size: 14px; color: var(--text); line-height: 1.55; word-break: keep-all;
 }
+.checklist-link {
+  display: inline-flex; align-items: center; gap: 3px;
+  margin-left: 4px; font-size: 11px; color: var(--accent);
+  text-decoration: none; white-space: nowrap;
+}
+.checklist-link:active { opacity: 0.7; }
 .checklist li:last-child { border-bottom: none; }
 .checklist li.emph { color: var(--text); font-weight: 600; }
 .check-box {
@@ -187,7 +300,190 @@ html, body {
 }
 label { cursor: pointer; }
 
-/* ── Section G: Disclaimer ── */
+/* ── Regime badge ── */
+.read-headline-row {
+  display: flex; align-items: flex-start;
+  justify-content: space-between; gap: 10px; margin-bottom: 14px;
+}
+.read-headline-row .read-headline { margin-bottom: 0; flex: 1; }
+.regime-badge {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 6px 10px; border-radius: 10px; flex-shrink: 0; min-width: 46px;
+}
+.regime-letter { font-size: 20px; font-weight: 800; line-height: 1.1; }
+.regime-pct    { font-size: 10px; margin-top: 1px; font-weight: 500; }
+.regime-A { background: rgba(43,203,160,.15); color: #1a8a6e; }
+.regime-B { background: rgba(245,165,36,.15);  color: #b37a00; }
+.regime-C { background: rgba(229,72,77,.15);   color: #b5292d; }
+.regime-D { background: rgba(77,166,255,.15);  color: #2a7ac0; }
+
+/* ── XAI driver bars (in read card) ── */
+.driver-bars {
+  margin-top: 12px; padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.driver-bar-row { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+.driver-bar-row:last-child { margin-bottom: 0; }
+.driver-label { font-size: 10px; color: var(--text2); flex: 0 0 88px; line-height: 1.3; }
+.driver-bar-track {
+  flex: 1; height: 5px; background: var(--border); border-radius: 3px; overflow: hidden;
+}
+.driver-bar-fill { height: 100%; background: var(--accent); border-radius: 3px; }
+.driver-val { font-size: 10px; color: var(--text); font-weight: 600; flex: 0 0 46px; text-align: right; }
+
+/* ── Regime transition forecast ── */
+.trans-section { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
+.trans-title { font-size: 10px; font-weight: 600; color: var(--text2); letter-spacing: 0.5px; margin-bottom: 8px; }
+.trans-row { display: flex; align-items: center; gap: 6px; margin-bottom: 5px; }
+.trans-row:last-of-type { margin-bottom: 0; }
+.regime-mini {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 20px; height: 20px; border-radius: 5px;
+  font-size: 11px; font-weight: 800; flex-shrink: 0;
+}
+.trans-bar-track { flex: 1; height: 5px; background: var(--border); border-radius: 3px; overflow: hidden; }
+.trans-bar-fill  { height: 100%; border-radius: 3px; }
+.trans-pct { font-size: 10px; font-weight: 600; flex: 0 0 60px; text-align: right; color: var(--text); }
+.trans-dur { font-size: 10px; color: var(--text2); margin-top: 8px; line-height: 1.6; }
+
+/* ── Tab 2: Simulation ── */
+.sc-cards { display: flex; flex-direction: column; gap: 6px; }
+.sc-card {
+  padding: 11px 13px; border: 1.5px solid var(--border);
+  border-radius: 12px; cursor: pointer; background: #fff;
+  transition: border-color .15s, background .15s;
+}
+.sc-card.selected {
+  border-color: var(--accent); background: rgba(77,166,255,.06);
+}
+.sc-card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px; }
+.sc-card-name { font-size: 13px; font-weight: 700; }
+.sc-card-check {
+  width: 18px; height: 18px; border-radius: 50%;
+  border: 2px solid var(--border); display: flex; align-items: center;
+  justify-content: center; font-size: 10px; flex-shrink: 0;
+  transition: background .15s, border-color .15s;
+}
+.sc-card.selected .sc-card-check {
+  background: var(--accent); border-color: var(--accent); color: #fff; content: '●';
+}
+.sc-card-desc { font-size: 11px; color: var(--text2); }
+.intensity-row {
+  display: flex; align-items: center; gap: 10px; margin-top: 14px;
+  padding-top: 12px; border-top: 1px solid var(--border);
+}
+.intensity-row label { font-size: 11px; color: var(--text2); white-space: nowrap; flex: 0 0 52px; }
+.intensity-row .slider { flex: 1; }
+.intensity-val { font-size: 13px; font-weight: 700; color: var(--accent); flex: 0 0 36px; text-align: right; }
+.slider {
+  -webkit-appearance: none; appearance: none;
+  width: 100%; height: 4px; border-radius: 2px;
+  background: var(--border); outline: none; cursor: pointer;
+}
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%;
+  background: var(--accent); border: 2px solid #fff;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.15); cursor: pointer;
+}
+.slider::-moz-range-thumb {
+  width: 22px; height: 22px; border-radius: 50%;
+  background: var(--accent); border: 2px solid #fff; cursor: pointer;
+}
+
+/* ── Expert priors accordion ── */
+.priors-toggle {
+  width: 100%; display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 0; background: none; border: none; cursor: pointer;
+  font-family: inherit; font-size: 12px; font-weight: 600; color: var(--text2);
+}
+.priors-toggle .arrow { transition: transform .2s; }
+.priors-toggle.open .arrow { transform: rotate(180deg); }
+.priors-body { display: none; }
+.priors-body.open { display: block; }
+.prior-field { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.prior-field label { font-size: 11px; color: var(--text2); flex: 0 0 90px; }
+.prior-field input { flex: 1; }
+
+/* ── Sim run button ── */
+.sim-run-btn {
+  width: 100%; padding: 12px; background: var(--accent);
+  border: none; border-radius: 12px; color: #fff;
+  font-size: 14px; font-weight: 700; cursor: pointer;
+  margin: 12px 0; font-family: inherit;
+}
+.sim-run-btn:active { opacity: 0.8; }
+.sim-run-btn.loading { background: var(--border); color: var(--text2); pointer-events: none; }
+
+/* ── Distribution overlay chart ── */
+.dist-overlay-legend { display: flex; gap: 12px; margin-top: 8px; flex-wrap: wrap; }
+.dist-overlay-legend span { font-size: 10px; color: var(--text2); display: flex; align-items: center; gap: 4px; }
+.dist-overlay-legend i { display: inline-block; width: 14px; height: 2.5px; border-radius: 1px; }
+
+/* ── Cost impact big display ── */
+.cost-impact {
+  text-align: center; padding: 16px; background: #F8FAFC;
+  border-radius: 14px; margin-bottom: 10px;
+}
+.cost-impact-lbl  { font-size: 11px; color: var(--text2); margin-bottom: 4px; }
+.cost-impact-val  { font-size: 28px; font-weight: 800; line-height: 1.15; }
+.cost-impact-sub  { font-size: 12px; color: var(--text2); margin-top: 4px; }
+.cost-impact.save .cost-impact-val { color: var(--green); }
+.cost-impact.loss .cost-impact-val { color: var(--danger); }
+.cost-impact.neutral .cost-impact-val { color: var(--text2); }
+
+/* ── Decision card ── */
+.decision-action {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 14px; border-radius: 14px; margin-bottom: 10px;
+}
+.decision-action.buy     { background: rgba(43,203,160,.10); border: 1px solid #9AEED2; }
+.decision-action.caution { background: rgba(245,165,36,.10);  border: 1px solid #FFD98A; }
+.decision-action.sell    { background: rgba(229,72,77,.10);   border: 1px solid #FCA5A5; }
+.decision-action.neutral { background: #F1F5F9; border: 1px solid var(--border); }
+.decision-icon  { font-size: 24px; flex-shrink: 0; }
+.decision-label { font-size: 16px; font-weight: 800; }
+.decision-sub   { font-size: 12px; color: var(--text2); margin-top: 2px; }
+.decision-detail { font-size: 13px; color: var(--text); line-height: 1.7; margin-bottom: 10px; word-break: keep-all; }
+.pnl-row {
+  display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 10px;
+}
+.pnl-box { text-align: center; padding: 10px 4px; background: #fff; border: 1px solid var(--border); border-radius: 10px; }
+.pnl-box-val { font-size: 13px; font-weight: 700; }
+.pnl-box-lbl { font-size: 9px; color: var(--text2); margin-top: 3px; }
+.pnl-box.best  { border-color: var(--green); background: rgba(43,203,160,.05); }
+.pnl-box.worst { border-color: var(--danger); background: rgba(229,72,77,.05); }
+.rationale-box {
+  padding: 10px 12px; background: #F8FAFC; border-radius: 10px;
+  font-size: 12px; color: var(--text2); line-height: 1.7;
+}
+
+/* ── Tab 3: Report ── */
+.report-box {
+  background: #fff; border: 1.5px solid var(--border); border-radius: 14px;
+  padding: 16px; font-size: 14px; line-height: 1.85; color: var(--text);
+  word-break: keep-all; white-space: pre-wrap; margin-bottom: 10px;
+}
+.copy-btn {
+  width: 100%; padding: 10px; background: #F1F5F9;
+  border: 1.5px solid var(--border); border-radius: 10px;
+  font-size: 13px; font-weight: 600; color: var(--text2);
+  cursor: pointer; font-family: inherit; margin-bottom: 16px;
+}
+.copy-btn:active { opacity: 0.8; }
+.copy-btn.copied { background: rgba(43,203,160,.12); border-color: var(--green); color: var(--green); }
+
+/* ── Surprise timeline chart ── */
+.surprise-cap { font-size: 10px; color: var(--text2); margin-top: 6px; line-height: 1.5; }
+
+/* ── Contribution bars (Tab 3) ── */
+.contrib-item { margin-bottom: 10px; }
+.contrib-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.contrib-name { font-size: 12px; font-weight: 700; }
+.contrib-desc { font-size: 11px; color: var(--text2); line-height: 1.5; margin-bottom: 4px; }
+.contrib-bar-track { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+.contrib-bar-fill  { height: 100%; border-radius: 3px; }
+
+/* ── Disclaimer ── */
 .disclaimer {
   font-size: 11px; color: var(--text2); line-height: 1.75;
   padding: 16px 0 4px; border-top: 1px solid var(--border);
@@ -196,80 +492,292 @@ label { cursor: pointer; }
 /* ── Animations ── */
 @keyframes fadeUp { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
 .fade { animation: fadeUp .22s ease forwards; }
+
+/* ── Print / PDF export ── */
+@media print {
+  #header, .tab-nav, #pw, #shift-banner,
+  #panel-1, #panel-2,
+  #rep-placeholder, #rep-drivers, #surprise-chart, .surprise-cap,
+  .copy-btn, .export-btns, .disclaimer { display: none !important; }
+  #panel-3 { display: block !important; padding: 0 !important; }
+  #rep-main { display: block !important; }
+  .card { box-shadow: none !important; border: 1px solid #ddd !important; }
+  body { font-size: 13px; }
+  #app { max-width: 100%; }
+}
 </style>
 </head>
 <body>
 <div id="app">
 
-  <!-- A: Header -->
+  <!-- Header -->
   <div id="header">
-    <div class="h-row">
+    <div class="h-row1">
       <div>
         <div class="h-title">LME 니켈 모니터</div>
-        <div class="h-sub" id="h-sub">기준일을 선택하고 분석하세요 · FRED PNICKUSDM</div>
+        <div class="h-sub" id="h-sub">날짜를 선택하고 분석하세요</div>
       </div>
-      <div class="date-wrap">
+      <div class="h-controls">
         <input type="date" id="refDate" class="date-inp">
+        <button class="inp-toggle" id="inpToggle" onclick="toggleInputPanel()" title="구매 입력값">⚙</button>
         <button class="run-btn" id="runBtn" onclick="runAnalysis()">분석</button>
       </div>
     </div>
+
+    <!-- Input accordion -->
+    <div id="inp-panel">
+      <div class="inp-grid">
+        <div class="inp-field">
+          <label>예산 기준가 (USD/MT)</label>
+          <input type="number" id="inp-target-price" placeholder="예: 16000" min="0" step="100" oninput="saveInputs()">
+        </div>
+        <div class="inp-field">
+          <label>월 구매량 (MT)</label>
+          <input type="number" id="inp-monthly-volume" placeholder="예: 100" min="0" step="10" oninput="saveInputs()">
+        </div>
+        <div class="inp-field">
+          <label>현재 재고 (MT)</label>
+          <input type="number" id="inp-current-inventory" placeholder="예: 150" min="0" step="10" oninput="saveInputs()">
+        </div>
+        <div class="inp-field">
+          <label>3개월 판매계획 (MT)</label>
+          <input type="number" id="inp-sales-plan" placeholder="예: 300" min="0" step="10" oninput="saveInputs()">
+        </div>
+        <div class="inp-field">
+          <label>환율 KRW/USD</label>
+          <input type="number" id="inp-fx-krw" placeholder="1380" min="1000" max="2000" step="10" oninput="saveInputs()">
+        </div>
+        <div class="inp-field">
+          <label>조달 리드타임 (일)</label>
+          <input type="number" id="inp-lead-time" placeholder="예: 30" min="1" max="180" step="1" oninput="saveInputs()">
+        </div>
+      </div>
+      <div class="inp-hint">값 변경 후 <strong>분석</strong>을 누르면 반영됩니다</div>
+    </div>
+
+    <!-- Tab nav -->
+    <div class="tab-nav">
+      <button class="tab-btn active" id="tab-btn-1" onclick="switchTab(1)">대시보드</button>
+      <button class="tab-btn"        id="tab-btn-2" onclick="switchTab(2)">시뮬레이션</button>
+      <button class="tab-btn"        id="tab-btn-3" onclick="switchTab(3)">보고서</button>
+    </div>
   </div>
+
+  <!-- Progress bar -->
   <div id="pw"><div id="pf"></div></div>
+
+  <!-- Regime shift sticky banner -->
+  <div id="shift-banner">⚡ 국면 전환 신호 감지 — Bayesian Surprise 급등 · 포지션 확대 전 확인 권고</div>
 
   <div id="content">
 
-    <!-- Placeholder -->
-    <div id="placeholder" class="center-msg">
-      <div class="icon">📊</div>
-      <p>날짜를 선택하고<br><strong style="color:var(--text)">분석</strong>을 눌러주세요</p>
-    </div>
+    <!-- ════════ TAB 1: Dashboard ════════ -->
+    <div class="tab-panel active" id="panel-1">
 
-    <!-- Loading -->
-    <div id="loading" class="center-msg" style="display:none">
-      <div class="icon" id="spinner">⧗</div>
-      <p id="load-msg">데이터 불러오는 중...</p>
-    </div>
+      <!-- Placeholder -->
+      <div id="placeholder" class="center-msg">
+        <div class="icon">📊</div>
+        <p>날짜를 선택하고<br><strong style="color:var(--text)">분석</strong>을 눌러주세요</p>
+      </div>
 
-    <!-- Main (hidden until analysis) -->
-    <div id="main" style="display:none">
+      <!-- Loading -->
+      <div id="loading" class="center-msg" style="display:none">
+        <div class="icon">⧗</div>
+        <p id="load-msg">데이터 불러오는 중...</p>
+      </div>
 
-      <!-- B: Today's Read -->
-      <div id="sec-b" class="card read-card fade"></div>
+      <!-- Main dashboard content -->
+      <div id="main" style="display:none">
 
-      <!-- C: State cards -->
-      <div class="state-row fade" id="sec-c"></div>
+        <!-- B: Today's Read -->
+        <div id="sec-b" class="card read-card fade"></div>
 
-      <!-- D: Price chart -->
-      <div class="card fade" id="sec-d">
-        <div class="sec-label"><span class="dot dot-fact"></span>가격 이력 (최근 1년)</div>
-        <div id="chart-svg"></div>
-        <div class="chart-legend">
-          <span><i style="background:var(--accent)"></i>가격</span>
-          <span><i style="background:var(--green)"></i>MA60</span>
-          <span><i style="background:var(--warn);height:1.5px;border-top:1px dashed var(--warn);background:none;width:14px"></i>MA250</span>
+        <!-- C: State cards -->
+        <div class="state-row fade" id="sec-c"></div>
+
+        <!-- Price Drivers -->
+        <div class="card fade" id="sec-drivers">
+          <div class="sec-label">변동 원인 분석 — 자동 탐지</div>
+          <div id="drivers-list"></div>
         </div>
-        <div class="chart-cap">출처: FRED PNICKUSDM · 월별 원본, 평일 선형 보간</div>
+
+        <!-- E: Empirical distribution -->
+        <div class="card fade" id="sec-e">
+          <div class="sec-label"><span class="dot dot-derived"></span>예측 분포 — Regime 가중 전문가 모델</div>
+          <div id="dist-content"></div>
+        </div>
+
+        <!-- D: Price chart -->
+        <div class="card fade" id="sec-d">
+          <div class="sec-label"><span class="dot dot-fact"></span>가격 이력 (최근 1년)</div>
+          <div id="chart-svg"></div>
+          <div class="chart-legend">
+            <span><i style="background:var(--accent)"></i>가격</span>
+            <span><i style="background:var(--green)"></i>MA60</span>
+            <span><i style="background:var(--warn)"></i>MA250</span>
+          </div>
+          <div class="chart-cap">출처: FRED PNICKUSDM · 월별 원본, 평일 선형 보간</div>
+        </div>
+
+        <!-- Historical comparison -->
+        <div class="card fade" id="sec-back">
+          <div class="sec-label">과거 유사 국면 비교 — 실제 수익률 확인</div>
+          <div class="back-row">
+            <input type="date" id="backDate" class="date-inp" placeholder="비교 날짜">
+            <button class="run-btn" onclick="runBacktest()" style="font-size:12px;padding:6px 12px">조회</button>
+            <button class="run-btn" onclick="loadSimilarDates()" style="font-size:12px;padding:6px 10px;background:var(--card);color:var(--text2);border:1.5px solid var(--border)">유사 날짜</button>
+          </div>
+          <div id="similar-list"></div>
+          <div id="back-result"></div>
+        </div>
+
+        <!-- F: Checklist -->
+        <div class="card fade" id="sec-f">
+          <div class="sec-label">구매 전 체크리스트</div>
+          <ul class="checklist" id="checklist"></ul>
+        </div>
+
+        <!-- Disclaimer -->
+        <div class="disclaimer">
+          데이터: U.S. Federal Reserve FRED · PNICKUSDM · 월별, 평일 선형 보간<br>
+          본 앱은 정보 제공 목적이며 투자 권유가 아닙니다.
+        </div>
+      </div>
+    </div><!-- /panel-1 -->
+
+    <!-- ════════ TAB 2: Simulation ════════ -->
+    <div class="tab-panel" id="panel-2">
+
+      <div id="sim-placeholder" class="center-msg">
+        <div class="icon">🎛</div>
+        <p>먼저 <strong style="color:var(--text)">대시보드</strong>에서<br>기준일 분석을 실행하세요</p>
       </div>
 
-      <!-- E: Empirical distribution -->
-      <div class="card fade" id="sec-e">
-        <div class="sec-label"><span class="dot dot-derived"></span>향후 21일 분포 — 과거 유사 구간 기반</div>
-        <div id="dist-content"></div>
+      <div id="sim-main" style="display:none">
+
+        <!-- Scenario selector -->
+        <div class="card fade">
+          <div class="sec-label">리스크 시나리오 — 하나 선택</div>
+          <div class="sc-cards" id="sim-sliders"></div>
+          <div class="intensity-row">
+            <label>충격 강도</label>
+            <input type="range" class="slider" id="sim-intensity" min="10" max="100" step="10" value="50"
+              oninput="document.getElementById('sim-intensity-val').textContent=this.value+'%'">
+            <span class="intensity-val" id="sim-intensity-val">50%</span>
+          </div>
+        </div>
+
+        <!-- Expert priors accordion -->
+        <div class="card fade">
+          <button class="priors-toggle" id="priors-toggle" onclick="togglePriors()">
+            <span>전문가 사전확률 오버라이드 (선택)</span>
+            <span class="arrow">▾</span>
+          </button>
+          <div class="priors-body" id="priors-body">
+            <div style="font-size:11px;color:var(--text2);margin-bottom:10px">각 Regime 가중치 (0~2배, 기본값 1)</div>
+            <div class="prior-field">
+              <label>Regime A (저변동 상승)</label>
+              <input type="range" class="slider" id="prior-a" min="0" max="2" step="0.1" value="1" oninput="updatePriorLabel('a', this.value)">
+              <span id="prior-a-lbl" style="font-size:12px;font-weight:700;color:var(--accent);flex:0 0 28px">1.0</span>
+            </div>
+            <div class="prior-field">
+              <label>Regime B (고변동 상승)</label>
+              <input type="range" class="slider" id="prior-b" min="0" max="2" step="0.1" value="1" oninput="updatePriorLabel('b', this.value)">
+              <span id="prior-b-lbl" style="font-size:12px;font-weight:700;color:var(--accent);flex:0 0 28px">1.0</span>
+            </div>
+            <div class="prior-field">
+              <label>Regime C (고변동 하락)</label>
+              <input type="range" class="slider" id="prior-c" min="0" max="2" step="0.1" value="1" oninput="updatePriorLabel('c', this.value)">
+              <span id="prior-c-lbl" style="font-size:12px;font-weight:700;color:var(--accent);flex:0 0 28px">1.0</span>
+            </div>
+            <div class="prior-field">
+              <label>Regime D (저변동 하락)</label>
+              <input type="range" class="slider" id="prior-d" min="0" max="2" step="0.1" value="1" oninput="updatePriorLabel('d', this.value)">
+              <span id="prior-d-lbl" style="font-size:12px;font-weight:700;color:var(--accent);flex:0 0 28px">1.0</span>
+            </div>
+          </div>
+        </div>
+
+        <button class="sim-run-btn" id="simRunBtn" onclick="runSimulation()">시뮬레이션 실행</button>
+
+        <!-- Simulation results (hidden until run) -->
+        <div id="sim-results" style="display:none">
+
+          <!-- Distribution overlay -->
+          <div class="card fade">
+            <div class="sec-label">예측 분포 비교 — 기준 vs 충격</div>
+            <div id="sim-chart"></div>
+            <div class="dist-overlay-legend">
+              <span><i style="background:var(--accent)"></i>기준 시나리오</span>
+              <span><i style="background:var(--danger)"></i>충격 시나리오</span>
+            </div>
+          </div>
+
+          <!-- Cost impact -->
+          <div id="sim-cost" class="cost-impact fade neutral">
+            <div class="cost-impact-lbl">3개월 예상 원가 영향 (기준가 대비)</div>
+            <div class="cost-impact-val" id="sim-cost-val">—</div>
+            <div class="cost-impact-sub" id="sim-cost-sub"></div>
+          </div>
+
+          <!-- Decision -->
+          <div class="card fade" id="sim-decision">
+            <div class="sec-label">구매 의사결정 권고</div>
+            <div id="sim-decision-content"></div>
+          </div>
+        </div>
+
+      </div>
+    </div><!-- /panel-2 -->
+
+    <!-- ════════ TAB 3: Report ════════ -->
+    <div class="tab-panel" id="panel-3">
+
+      <div id="rep-placeholder" class="center-msg">
+        <div class="icon">📋</div>
+        <p>먼저 <strong style="color:var(--text)">대시보드</strong>에서<br>기준일 분석을 실행하세요</p>
       </div>
 
-      <!-- F: Checklist -->
-      <div class="card fade" id="sec-f">
-        <div class="sec-label">무엇을 더 봐야 하나</div>
-        <ul class="checklist" id="checklist"></ul>
-      </div>
+      <div id="rep-main" style="display:none">
 
-      <!-- G: Disclaimer -->
-      <div class="disclaimer">
-        데이터: U.S. Federal Reserve FRED · 시리즈 PNICKUSDM · 월별, 평일 선형 보간<br>
-        본 앱은 정보 제공 목적이며 투자 권유가 아닙니다. 모든 투자 결과의 책임은 사용자에게 있습니다.
-      </div>
+        <!-- Narrative report -->
+        <div class="card fade">
+          <div class="sec-label">구매팀 보고서</div>
+          <div class="report-box" id="rep-narrative"></div>
+          <button class="copy-btn" id="copyBtn" onclick="copyReport()">보고서 복사</button>
+          <div class="export-btns" style="display:flex;gap:8px;margin-bottom:16px">
+            <button onclick="exportPDF()" style="flex:1;padding:9px;background:#F8FAFC;border:1.5px solid var(--border);border-radius:10px;font-size:12px;font-weight:600;color:var(--text2);cursor:pointer;font-family:inherit">
+              PDF 저장
+            </button>
+            <button onclick="exportCSV()" style="flex:1;padding:9px;background:#F8FAFC;border:1.5px solid var(--border);border-radius:10px;font-size:12px;font-weight:600;color:var(--text2);cursor:pointer;font-family:inherit">
+              CSV 다운로드
+            </button>
+          </div>
+        </div>
 
-    </div><!-- /main -->
+        <!-- Top drivers contribution -->
+        <div class="card fade">
+          <div class="sec-label">주요 변동 원인 (상위 3개)</div>
+          <div id="rep-drivers"></div>
+        </div>
+
+        <!-- Bayesian surprise timeline -->
+        <div class="card fade">
+          <div class="sec-label">Bayesian Surprise 추이 — 최근 1년</div>
+          <div id="surprise-chart"></div>
+          <div class="surprise-cap">
+            7일 롤링 평균 · 점선: 역사 95퍼센타일 경계 · ● 현재 수치<br>
+            경계 초과 시 국면 전환 신호 — 매입 확대 전 재확인 필요
+          </div>
+        </div>
+
+        <div class="disclaimer">
+          데이터: U.S. Federal Reserve FRED · PNICKUSDM<br>
+          본 앱은 정보 제공 목적이며 투자 권유가 아닙니다.
+        </div>
+      </div>
+    </div><!-- /panel-3 -->
+
   </div><!-- /content -->
 </div><!-- /app -->
 <script src="app.js"></script>
