@@ -130,6 +130,46 @@ def _price_cache_valid():
     return (time.time() - os.path.getmtime(PRICE_CACHE_PATH)) / 3600 < CACHE_TTL_H
 
 
+def _fetch_yfinance_daily(fred_monthly: list) -> list:
+    """
+    NKD=F (CME 니켈) 일별 데이터를 FRED 앵커 기준으로 변환.
+    NKD=F ÷ 4 ≈ LME USD/MT (실증 스케일 팩터).
+    FRED 마지막 월 이후 기간만 덧붙임.
+    """
+    try:
+        import yfinance as yf
+        last_fred_date = datetime.strptime(fred_monthly[-1]['date'], '%Y-%m-%d')
+        last_fred_price = fred_monthly[-1]['price']
+
+        tk   = yf.Ticker('NKD=F')
+        hist = tk.history(period='6mo')
+        if hist.empty:
+            return []
+
+        # FRED 마지막 날짜와 가장 가까운 NKD=F 가격 → 앵커 비율 계산
+        hist.index = hist.index.tz_localize(None)
+        anchor_rows = hist[hist.index <= last_fred_date]
+        if anchor_rows.empty:
+            anchor_rows = hist.head(1)
+        anchor_nkd = anchor_rows['Close'].iloc[-1]
+        scale = last_fred_price / (anchor_nkd / 4)  # 보정 비율
+
+        # FRED 이후 일별 데이터 생성
+        new_rows = hist[hist.index > last_fred_date]
+        result = []
+        for dt, row in new_rows.iterrows():
+            if dt.weekday() < 5:  # 평일만
+                lme_equiv = (row['Close'] / 4) * scale
+                result.append({
+                    'date':   dt.strftime('%Y-%m-%d'),
+                    'price':  round(lme_equiv, 2),
+                    'source': 'NKD=F',
+                })
+        return result
+    except Exception:
+        return []
+
+
 def fetch_fred_nickel():
     os.makedirs(os.path.dirname(PRICE_CACHE_PATH), exist_ok=True)
 
@@ -147,13 +187,20 @@ def fetch_fred_nickel():
     resp = req_lib.get(url, timeout=15)
     resp.raise_for_status()
     data = resp.json()
-    result = [
-        {'date': o['date'], 'price': float(o['value'])}
+    fred_monthly = [
+        {'date': o['date'], 'price': float(o['value']), 'source': 'FRED'}
         for o in data['observations'] if o['value'] != '.'
     ]
+
+    # yfinance 일별 데이터 덧붙이기 (FRED 이후 구간)
+    daily_ext = _fetch_yfinance_daily(fred_monthly)
+    if daily_ext:
+        fred_monthly.extend(daily_ext)
+        fred_monthly.sort(key=lambda x: x['date'])
+
     with open(PRICE_CACHE_PATH, 'w') as f:
-        json.dump(result, f)
-    return result
+        json.dump(fred_monthly, f)
+    return fred_monthly
 
 # ── 월별 → 평일 선형 보간 ─────────────────────────────────────────
 def interpolate_daily(monthly):

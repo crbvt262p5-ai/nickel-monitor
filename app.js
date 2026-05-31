@@ -676,6 +676,8 @@ function renderSimResults() {
 function renderSimChart() {
   const el = document.getElementById('sim-chart');
   if (!SIM) { el.innerHTML = ''; return; }
+  const W  = Math.min(window.innerWidth - 64, 420);
+  const H  = 100;
 
   const bl = SIM.baseline || {};
   const sh = SIM.scenario  || {};
