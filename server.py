@@ -36,7 +36,7 @@ app.config['JSON_AS_ASCII'] = False
 
 FRED_KEY         = os.getenv('FRED_API_KEY', '3e8fec0350438db49596994ee97165e3')
 PRICE_CACHE_PATH = os.path.join(os.path.dirname(__file__), 'cache', 'fred_price.json')
-CACHE_TTL_H      = 24
+CACHE_TTL_H      = 48
 
 REGIME_DESC = {
     'A': ('저변동 + 상승 추세', '매수 검토 구간'),
@@ -170,10 +170,25 @@ def _fetch_yfinance_daily(fred_monthly: list) -> list:
         return []
 
 
+def _cache_has_recent_daily() -> bool:
+    """캐시 마지막 레코드가 오늘 기준 3 영업일 이내인지 확인."""
+    try:
+        with open(PRICE_CACHE_PATH) as f:
+            data = json.load(f)
+        if not data:
+            return False
+        last_date = datetime.strptime(data[-1]['date'], '%Y-%m-%d')
+        age_days = (datetime.now() - last_date).days
+        return age_days <= 3
+    except Exception:
+        return False
+
+
 def fetch_fred_nickel():
     os.makedirs(os.path.dirname(PRICE_CACHE_PATH), exist_ok=True)
 
-    if _price_cache_valid():
+    # 캐시가 유효하고 최신 일별 데이터 포함 시 바로 반환
+    if _price_cache_valid() and _cache_has_recent_daily():
         try:
             with open(PRICE_CACHE_PATH) as f:
                 return json.load(f)
